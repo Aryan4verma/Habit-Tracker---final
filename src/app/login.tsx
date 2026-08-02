@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { signInWithPassword, signInWithGoogle, getAuthErrorMessage } from "@/lib/api";
+import { createDemoSession } from "@/lib/demo-auth";
 import { staggerContainer, fadeUp } from "@/styles/theme/motion";
 
 function MailIcon() {
@@ -130,9 +131,8 @@ export default function LoginPage() {
   };
 
   const handleGuestSignIn = () => {
-    setLoginError(
-      "Guest mode isn't available with live accounts — create an account to begin.",
-    );
+    createDemoSession({ name: "Guest", email: "guest@zenith.local" });
+    navigate("/onboarding", { replace: true });
   };
 
   return (

@@ -10,10 +10,9 @@ dist/
 # typescript incremental build info
 *.tsbuildinfo
 
-# environment variables
-.env
-.env.local
-.env.*.local
+# environment variables (never commit real env files; keep the committed example)
+.env*
+!.env.example
 
 # logs
 npm-debug.log*

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { signUpWithName, signInWithGoogle, getAuthErrorMessage } from "@/lib/api";
+import { createDemoSession } from "@/lib/demo-auth";
 import { staggerContainer, fadeUp } from "@/styles/theme/motion";
 
 function PersonIcon() {
@@ -160,6 +161,11 @@ export default function SignUpPage() {
       setSignupError(getAuthErrorMessage(err));
       setIsLoading(false);
     }
+  };
+
+  const handleGuestSignUp = () => {
+    createDemoSession({ name: name.trim() || "Guest", email: "guest@zenith.local" });
+    navigate("/onboarding", { replace: true });
   };
 
   return (
@@ -399,11 +405,7 @@ export default function SignUpPage() {
             <button
               type="button"
               disabled={isLoading}
-              onClick={() => {
-                setSignupError(
-                  "Guest mode isn't available with live accounts — create an account to begin.",
-                );
-              }}
+              onClick={handleGuestSignUp}
               className="w-full h-14 rounded-xl border border-[#6abf7a]/40 hover:bg-[#6abf7a]/10 text-[#6abf7a] text-body-md transition-colors active:scale-[0.98] disabled:opacity-100 disabled:cursor-not-allowed"
             >
               Continue as Guest
