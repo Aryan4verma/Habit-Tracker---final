@@ -208,7 +208,7 @@ export default function FocusPage() {
           setJustCompleted(true);
           setSession((s) => (s >= SESSIONS_PER_CYCLE ? 1 : s + 1));
           setMode((m) => (m === "deep" ? "break" : "deep"));
-          setRemaining(MODES[m === "deep" ? "break" : "deep"].duration);
+          setRemaining(MODES[mode === "deep" ? "break" : "deep"].duration);
           completedTimer.current = window.setTimeout(() => setJustCompleted(false), 3500);
           if (mode === "deep") {
             createFocusSession(MODES.deep.duration / 60, "deep").catch(() => undefined);

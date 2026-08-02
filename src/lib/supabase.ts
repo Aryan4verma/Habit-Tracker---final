@@ -18,5 +18,5 @@ export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
 });
 
 export function getSupabaseUrl(): string {
-  return supabaseUrl;
+  return supabaseUrl!;
 }

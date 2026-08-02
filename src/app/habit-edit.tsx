@@ -31,7 +31,7 @@ export default function HabitEditPage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [initial, setInitial] = useState<Partial<HabitFormValues>>(undefined);
+  const [initial, setInitial] = useState<Partial<HabitFormValues> | undefined>(undefined);
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {

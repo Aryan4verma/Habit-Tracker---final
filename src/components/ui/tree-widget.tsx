@@ -1,7 +1,7 @@
 import * as React from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { motion as motionTokens, treeGrowthTransition } from "@/styles/theme/motion";
+import { motionTokens, treeGrowthTransition } from "@/styles/theme/motion";
 import type { TreeStage } from "@/types";
 
 interface TreeWidgetProps extends React.HTMLAttributes<HTMLDivElement> {

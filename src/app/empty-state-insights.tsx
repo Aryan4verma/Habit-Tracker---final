@@ -39,11 +39,10 @@ function GhostChart() {
                 ? "flex-1 rounded-t-md bg-[#6abf7a]/30"
                 : "flex-1 rounded-t-md bg-white/10"
             }
-            style={{ height: `${height}%` }}
+            style={{ height: `${height}%`, originY: "bottom" }}
             initial={{ opacity: 0, scaleY: 0 }}
             animate={{ opacity: 1, scaleY: 1 }}
             transition={{ duration: 0.4, delay: 0.15 + i * 0.05 }}
-            originY="bottom"
           />
         ))}
       </div>

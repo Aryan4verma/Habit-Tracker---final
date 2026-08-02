@@ -363,7 +363,7 @@ export default function ProfilePage() {
       try {
         const today = todayISO();
         const [profile, treeState, balance, calendar, sessions] = await Promise.all([
-          getProfile(),
+          getProfile(user.id),
           getTreeState(),
           getFreezeBalance(),
           getHistoryCalendar(addDaysISO(new Date(`${today}T00:00:00`), -29), today),
@@ -376,7 +376,7 @@ export default function ProfilePage() {
         let currentStreak = 0;
         const cursor = new Date(`${today}T00:00:00`);
         if (!completedDates.has(today)) cursor.setDate(cursor.getDate() - 1);
-        while (completedDates.has(addDaysISO(cursor))) {
+        while (completedDates.has(addDaysISO(cursor, -1))) {
           currentStreak += 1;
           cursor.setDate(cursor.getDate() - 1);
         }
@@ -406,7 +406,7 @@ export default function ProfilePage() {
           setStreak(currentStreak);
           setCompletionRate(rate);
           setFocusMinutes(focusMinutesTotal);
-          setFreezeTokens(balance);
+          setFreezeTokens(balance?.token_balance ?? 0);
           setLoading(false);
         }
       } catch {

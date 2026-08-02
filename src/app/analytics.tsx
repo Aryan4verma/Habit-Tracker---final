@@ -211,7 +211,7 @@ export default function AnalyticsPage() {
           let count = 0;
           const cursor = new Date(`${today}T00:00:00`);
           if (!completedDates.has(today)) cursor.setDate(cursor.getDate() - 1);
-          while (completedDates.has(addDaysISO(cursor))) {
+          while (completedDates.has(addDaysISO(cursor, -1))) {
             count += 1;
             cursor.setDate(cursor.getDate() - 1);
           }
@@ -282,7 +282,7 @@ export default function AnalyticsPage() {
           setWeeklyCompletion(weeklyCompletionData);
           setStreak({ current: currentStreak, best });
           setFocus({
-            minutes: sessionMinutes(addDaysISO(new Date(`${today}T00:00:00`), -(periodDays - 1))),
+            minutes: sessionMinutes(new Date(addDaysISO(new Date(`${today}T00:00:00`), -(periodDays - 1)))),
             sessions: sessions.length,
             weekMinutes: sessionMinutes(new Date(weekAgo)),
             bestSessionMinutes,

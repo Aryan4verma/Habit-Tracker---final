@@ -4,7 +4,16 @@ import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import type { EmptyStateAction } from "@/types";
 
-interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
+interface EmptyStateProps
+  extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    | "onAnimationStart"
+    | "onAnimationEnd"
+    | "onAnimationIteration"
+    | "onDragStart"
+    | "onDrag"
+    | "onDragEnd"
+  > {
   icon?: React.ReactNode;
   title: string;
   description?: string;

@@ -4,7 +4,16 @@ import { AlertTriangle, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
-interface ErrorStateProps extends React.HTMLAttributes<HTMLDivElement> {
+interface ErrorStateProps
+  extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    | "onAnimationStart"
+    | "onAnimationEnd"
+    | "onAnimationIteration"
+    | "onDragStart"
+    | "onDrag"
+    | "onDragEnd"
+  > {
   title?: string;
   message?: string;
   onRetry?: () => void;

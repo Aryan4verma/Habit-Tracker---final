@@ -429,7 +429,7 @@ export default function SettingsPage() {
         return;
       }
       try {
-        const [settings, profile] = await Promise.all([getSettings(), getProfile()]);
+        const [settings, profile] = await Promise.all([getSettings(), getProfile(user.id)]);
         if (cancelled) return;
         setToggles((prev) => ({
           ...prev,

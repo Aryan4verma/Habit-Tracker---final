@@ -51,7 +51,12 @@ export default function OnboardingNamePage() {
       setError("");
       setSaving(true);
       try {
-        await updateProfile({ name: name.trim() });
+        const user = await getSessionUser();
+        if (!user) {
+          navigate("/login", { replace: true });
+          return;
+        }
+        await updateProfile(user.id, { name: name.trim() });
         navigate("/onboarding/reminders");
       } catch {
         setError("Couldn't save your name. Please try again.");

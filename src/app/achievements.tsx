@@ -49,7 +49,7 @@ const MILESTONE_BASE: Omit<Milestone, "unlocked" | "progress">[] = [
   },
 ];
 
-const ACHIEVEMENT_BASE: Omit<Achievement, "unlocked" | "progress">[] = [
+const ACHIEVEMENT_BASE: Omit<Achievement, "unlocked">[] = [
   {
     id: "a1",
     name: "Green Thumb",
