@@ -1218,3 +1218,46 @@ Fixed the broken "Create Account" and "Login with Google" flows on project `tpyl
 2. **Authentication -> Providers -> Google**: enable, add OAuth Client ID + Client Secret (create at console.cloud.google.com -> APIs & Services -> Credentials -> OAuth client ID, "Web application", redirect URI `https://tpylnsuxodlaqxmjbxwv.supabase.co/auth/v1/callback`).
 3. **Authentication -> URL Configuration**: Site URL `http://localhost:5173`, add redirect URLs `http://localhost:5173/login`, `http://localhost:5173/signup`.
 4. For production: configure SMTP + re-enable "Confirm email".
+
+## Vercel Deployment Build Fix - Complete
+
+### Scope
+Resolved the Vercel build failure `sh: /vercel/path0/node_modules/.bin/tsc: Permission denied` (exit 126). Root cause found, fixed, and verified. No `package.json`, `tsconfig`, `vite.config`, or source code changes - pure git hygiene fix.
+
+### Root cause
+`node_modules/` was **committed to git** (8,298 of 8,385 tracked files; 99% of the repo). The `node_modules/.bin/*` launchers (including `tsc` and `vite`) were committed on Windows, which has no POSIX executable-bit concept, so git stored them as mode `100644` (verified via `git ls-files -s`: `100644 ... node_modules/.bin/tsc`, `.bin/vite`, `typescript/bin/tsc`). On Vercel (Linux) the CI clone carries those non-executable files, and `npm run build` -> `sh -c 'tsc && vite build'` fails to execute `.bin/tsc`: `Permission denied`, exit 126. `.env` and `dist/` were also committed, and no `.gitignore` existed.
+
+### Changes made (staged, not committed)
+| File | Action |
+|---|---|
+| `node_modules/` (8,298 files) | `git rm -r --cached node_modules` - untracked only; working-tree copy kept (local dev unaffected) |
+| `dist/` | `git rm -r --cached dist` - untracked only |
+| `.env` | `git rm --cached .env` - untracked only (never ship env files) |
+| `.gitignore` | **New** - ignores `node_modules/`, `dist/`, `.vercel/`, `.env`, `.env.local`, `.env.*.local` |
+
+### Fix (before committing)
+Vercel clones the repo -> no `node_modules` in the checkout -> runs `npm install` (uses the committed `package-lock.json`, the only lockfile) -> installs `node_modules` fresh on Linux -> npm creates `.bin/tsc` with the correct executable bit -> `tsc && vite build` succeeds.
+
+### Verification (clean-install simulation)
+Cloned the repo to a temp dir and replicated Vercel's exact pipeline:
+- `npm ci` -> exit 0 (single `package-lock.json`, npm only - no yarn/pnpm conflict)
+- `npm run build` -> exit 0, `dist/` produced (`index.html`, `index-BOX4axaz.css`, `index-DILe40YV.js`); only non-fatal warning is the pre-existing chunk > 500 kB
+- Post-fix `git ls-files node_modules dist .env` -> 0 tracked files
+
+### Remaining commands to run (required to activate the fix)
+```
+git commit -m "chore: stop tracking node_modules, dist, and .env (fixes Vercel tsc permission denied)"
+git push origin main
+```
+Push re-triggers the Vercel deployment, which will now install cleanly and build.
+
+### Required Vercel dashboard step (cannot be done in repo)
+Add the following to Vercel -> Project -> Settings -> Environment Variables (the committed `.env` is no longer available at build time):
+- `VITE_SUPABASE_URL` = project URL for `tpylnsuxodlaqxmjbxwv`
+- `VITE_SUPABASE_PUBLISHABLE_KEY` = publishable key for `tpylnsuxodlaqxmjbxwv`
+
+Without these, the build succeeds but the app shows the "Supabase environment variables are missing" error at runtime. (Values are in the local `.env`.)
+
+### Notes
+- Optional (not required for the fix): rewrite git history to purge `node_modules`/`.env` from the initial commit (`git filter-branch`/BFG) to shrink the repo - only worth doing before it is pushed to GitHub, since the origin currently holds the committed `node_modules`.
+- Standing rule going forward: `.gitignore` (now present) prevents re-committing `node_modules/`, `dist/`, and env files.
