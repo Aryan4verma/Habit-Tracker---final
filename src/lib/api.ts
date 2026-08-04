@@ -200,7 +200,7 @@ export async function getHabit(habitId: string): Promise<HabitsRow | null> {
 export type NewHabitInput = {
   title: string;
   description?: string | null;
-  priority?: "high" | "medium" | "low";
+  priority?: number;
   growth_potential?: number;
   frequency_type?: "daily" | "weekly";
 };

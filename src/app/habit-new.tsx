@@ -9,9 +9,8 @@ export function habitFormToInput(values: HabitFormValues): NewHabitInput {
   return {
     title: values.title.trim(),
     description: values.notes.trim() || null,
-    priority:
-      values.difficulty === "Easy" ? "low" : values.difficulty === "Hard" ? "high" : "medium",
-    growth_potential: Math.min(10, Math.max(1, Math.round(values.goal / 12))),
+    priority: values.difficulty === "Easy" ? 3 : values.difficulty === "Hard" ? 7 : 5,
+    growth_potential: Math.min(100, Math.max(1, Math.round(values.goal / 12))),
     frequency_type: values.frequency === "Custom" ? "weekly" : "daily",
   };
 }

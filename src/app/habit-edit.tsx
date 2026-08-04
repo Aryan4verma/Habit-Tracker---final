@@ -10,7 +10,7 @@ import { habitFormToInput } from "@/app/habit-new";
 function habitToFormValues(habit: {
   title: string;
   description: string | null;
-  priority: "high" | "medium" | "low";
+  priority: number;
   frequency_type: "daily" | "weekly";
   growth_potential: number;
 }): Partial<HabitFormValues> {
@@ -18,7 +18,7 @@ function habitToFormValues(habit: {
     title: habit.title,
     notes: habit.description ?? "",
     difficulty:
-      habit.priority === "high" ? "Hard" : habit.priority === "low" ? "Easy" : "Medium",
+      habit.priority <= 4 ? "Easy" : habit.priority >= 8 ? "Hard" : "Medium",
     frequency: habit.frequency_type === "weekly" ? "Custom" : "Daily",
     goal: Math.min(120, Math.max(5, habit.growth_potential * 12)),
   };

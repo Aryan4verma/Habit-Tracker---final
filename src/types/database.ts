@@ -49,7 +49,7 @@ export type Tables = {
       user_id: string;
       title: string;
       description: string | null;
-      priority: "high" | "medium" | "low";
+      priority: number;
       growth_potential: number;
       frequency_type: "daily" | "weekly";
       is_active: boolean;
@@ -61,7 +61,7 @@ export type Tables = {
       user_id?: string;
       title: string;
       description?: string | null;
-      priority?: "high" | "medium" | "low";
+      priority?: number;
       growth_potential?: number;
       frequency_type?: "daily" | "weekly";
       is_active?: boolean;
