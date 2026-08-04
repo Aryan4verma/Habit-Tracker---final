@@ -1351,3 +1351,41 @@ Once steps 1/2/4 are done and a new deployment runs, Sign In and Google will fun
 
 ### Why a code-only white-screen fallback isn't the fix
 Swallowing the missing-env throw would hide misconfiguration and turn a clear failure into broken network 401s. The guard deliberately stays; the production fix is providing the variables. This should be committed and pushed: `git add -A && git commit -m "fix: restore Guest flow, ignore env files, set project title" && git push`, then follow the dashboard steps above.
+
+---
+
+## RLS ownership enforcement on `habits` / `goals` `user_id` — Fixed
+
+### Symptom
+- `POST /rest/v1/habits?select=*` → **403 `new row violates row-level security policy for table "habits"`** on "Add New Habit" → Save, even while authenticated. (The earlier `invalid input syntax for type integer: "medium"` error was resolved separately by mapping `difficulty`→integer `priority`/`growth_potential`.)
+
+### Root cause
+- The `habits.user_id` column has **no column default** (`column_default: null`); the same is true of `goals.user_id`.
+- The client insert payload (`createHabit` in `src/lib/api.ts`) intentionally omits `user_id` (and `createGoal` likewise), so the inserted row's `user_id` is `NULL`.
+- The `user_owns` RLS policy on `habits` (cmd `ALL`) enforces `WITH CHECK (user_id = auth.uid())`. Evaluated as `(NULL = auth.uid())` → `NULL` (not true) → policy **rejects** the row → 403. (Existing rows that already had a `user_id` passed their `USING (user_id = auth.uid())` SELECTs fine, which is why only the INSERT failed.)
+- `goals` had the identical latent bug; it was never observed because the table was empty (no INSERT had been attempted), so the same fix covers both.
+
+### The wrong policy (NOT changed, and correctly stayed)
+- `user_owns` (`USING/CHECK (user_id = auth.uid())`) is the correct, secure policy and was **left untouched**. The policy is not the bug; the bug is that no value reached the row for it to check.
+
+### Fix (secure: no client `user_id` exposed, no RLS bypass)
+- Added a `SECURITY DEFINER` trigger function `set_user_id_from_auth()` that **forces** `NEW.user_id := auth.uid()` for every new row (ignoring any client-supplied value).
+- Attached `habits_set_user_id` (`BEFORE INSERT ON habits`) and `goals_set_user_id` (`BEFORE INSERT ON goals`) triggers. The existing `habits_validate_title` validation trigger and `habits_updated_at` trigger are untouched.
+- Why this is secure:
+  - The client **never** sets `user_id`; it is populated server-side from the authenticated session, so a user cannot attribute a habit/goal to anyone else (the trigger overwrites any supplied value).
+  - RLS remains **enabled** with the original `user_owns` policy intact; the trigger only ensures the row has a non-null `user_id` so the policy's `WITH CHECK` evaluates to `(auth.uid() = auth.uid())` = true.
+  - No service-role key is used on the client; no RLS is disabled; no authentication is bypassed.
+  - The function is `SECURITY DEFINER` (owner) so `auth.uid()` resolves correctly under the connecting user's session; this is the standard Supabase pattern.
+
+### Files
+- **Database (live, Supabase SQL):** migrations `fix-habits-set-user-id-on-insert` and `fix-habits-force-user-id-on-insert` (created via `supabase_apply_migration`); function `set_user_id_from_auth`, triggers `habits_set_user_id`, `goals_set_user_id`.
+- **Frontend:** no client-side `user_id` is added or removed; `createHabit`/`createGoal` payloads unchanged (`src/lib/api.ts`); the integer `priority`/`growth_potential` type alignment (from the prior fix) remains in `habit-new.tsx`, `habit-edit.tsx`, `src/types/database.ts`, and `src/lib/api.ts` `NewHabitInput`.
+
+### Verification
+- `pg_policies` confirms: `habits` & `goals` still have `user_owns` (`USING/CHECK user_id = auth.uid()`), RLS enabled.
+- `pg_trigger` confirms: `habits_set_user_id BEFORE INSERT ON habits` and `goals_set_user_id BEFORE INSERT ON goals` both attached & enabled; `habits_validate_title` + `habits_updated_at` intact.
+- `npm run build` exit 0.
+- Post-deploy test: authenticated user creates a habit on `/habits/new` → Save → no RLS error, habit appears on `/garden`, survives page refresh; a second user's `GET /habits` never returns another user's rows (policy `USING`); a fabricated client payload with a foreign `user_id` is overwritten by the trigger and rejected by the policy's `WITH CHECK`.
+
+### Recommended manual dashboard items (already covered, no further action)
+- RLS remains enabled on `habits` and `goals`; no `anon` write grants; `handle_new_user` (on `auth.users`) populates `users`/`goals` defaults.
