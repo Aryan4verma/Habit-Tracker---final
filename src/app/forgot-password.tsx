@@ -91,21 +91,21 @@ export default function ForgotPasswordPage() {
             animate="visible"
           >
             <motion.div variants={fadeUp} className="mb-6">
-              <div className="inline-flex items-center justify-center p-4 rounded-full bg-primary/10 ring-1 ring-primary/20">
+              <div className="inline-flex items-center justify-center p-4 rounded-full bg-primary/15 ring-2 ring-primary/30">
                 <CheckCircleIcon />
               </div>
             </motion.div>
 
             <motion.h1
               variants={fadeUp}
-              className="text-headline-md text-onSurface tracking-tight"
+              className="text-headline-md text-white tracking-tight"
             >
               Check Your Email
             </motion.h1>
 
             <motion.p
               variants={fadeUp}
-              className="text-body-md text-onSurfaceVariant mt-3 max-w-[280px]"
+              className="text-body-md text-white/80 mt-3 max-w-[280px]"
             >
               We've sent a password reset link to{" "}
               <span className="text-primary font-medium">{email}</span>
@@ -113,7 +113,7 @@ export default function ForgotPasswordPage() {
 
             <motion.p
               variants={fadeUp}
-              className="text-body-md text-onSurfaceVariant/60 mt-2 max-w-[280px]"
+              className="text-body-md text-white/50 mt-2 max-w-[280px]"
             >
               Didn't receive it? Check your spam folder or try again.
             </motion.p>
@@ -134,10 +134,10 @@ export default function ForgotPasswordPage() {
             </motion.div>
 
             <motion.footer variants={fadeUp} className="mt-6">
-              <button
+               <button
                 type="button"
                 onClick={() => navigate("/login")}
-                className="text-label-sm text-onSurfaceVariant hover:text-primary transition-colors uppercase tracking-wider"
+                className="text-label-sm text-white/60 hover:text-white transition-colors uppercase tracking-wider"
               >
                 Back to Login
               </button>
@@ -175,10 +175,10 @@ export default function ForgotPasswordPage() {
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
               </svg>
             </div>
-            <h1 className="text-headline-md text-onSurface tracking-tight">
+            <h1 className="text-headline-md text-white tracking-tight">
               Forgot Password
             </h1>
-            <p className="text-body-md text-onSurfaceVariant mt-2 text-center opacity-70 max-w-[280px]">
+            <p className="text-body-md text-white/70 mt-2 text-center max-w-[280px]">
               Enter your email and we'll send you a reset link.
             </p>
           </motion.header>
@@ -196,7 +196,7 @@ export default function ForgotPasswordPage() {
 
             <form onSubmit={handleSubmit} className="space-y-5" noValidate>
               <div className="space-y-2">
-                <label className="text-label-sm text-onSurfaceVariant uppercase tracking-wider ml-1">
+                <label className="text-label-sm text-white/60 uppercase tracking-wider ml-1">
                   Email Address
                 </label>
                 <div
@@ -217,17 +217,17 @@ export default function ForgotPasswordPage() {
                       if (errors.email) setErrors({});
                     }}
                     onBlur={handleBlur}
-                    placeholder="hello@zenith.com"
-                    disabled={isLoading}
-                    className="w-full bg-transparent border-none py-3 pl-8 pr-4 text-onSurface text-body-md placeholder:text-onSurfaceVariant/30 focus:outline-none disabled:opacity-50"
+                     placeholder="hello@zenith.com"
+                     disabled={isLoading}
+                     className="w-full bg-transparent border-none py-3 pl-8 pr-4 text-white text-body-md placeholder:text-white/30 focus:outline-none disabled:opacity-50"
                   />
                 </div>
-                {errors.email && touched && (
-                  <p className="text-label-sm text-destructive mt-1 ml-1">
-                    {errors.email}
-                  </p>
-                )}
-              </div>
+                 {errors.email && touched && (
+                   <p className="text-label-sm text-destructive mt-1 ml-1">
+                     {errors.email}
+                   </p>
+                 )}
+               </div>
 
               <div className="pt-4">
                 <Button
@@ -257,11 +257,11 @@ export default function ForgotPasswordPage() {
             variants={fadeUp}
             className="mt-10 pt-6 text-center w-full"
           >
-            <p className="text-body-md text-onSurfaceVariant">
+            <p className="text-body-md text-white/60">
               <button
                 type="button"
                 onClick={() => navigate("/login")}
-                className="text-label-sm text-onSurfaceVariant hover:text-primary transition-colors uppercase tracking-wider"
+                className="text-label-sm text-white/60 hover:text-white transition-colors uppercase tracking-wider"
               >
                 Back to Login
               </button>

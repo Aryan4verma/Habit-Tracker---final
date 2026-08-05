@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { signInWithPassword, signInWithGoogle, getAuthErrorMessage } from "@/lib/api";
-import { createDemoSession } from "@/lib/demo-auth";
 import { staggerContainer, fadeUp } from "@/styles/theme/motion";
 
 function MailIcon() {
@@ -128,11 +127,6 @@ export default function LoginPage() {
       setLoginError(getAuthErrorMessage(err));
       setIsLoading(false);
     }
-  };
-
-  const handleGuestSignIn = () => {
-    createDemoSession({ name: "Guest", email: "guest@zenith.local" });
-    navigate("/onboarding", { replace: true });
   };
 
   return (
@@ -300,15 +294,7 @@ export default function LoginPage() {
               Sign in with Google
             </button>
 
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={handleGuestSignIn}
-              className="w-full py-3.5 rounded-xl border border-[#6abf7a]/40 hover:bg-[#6abf7a]/10 text-[#6abf7a] text-body-md transition-all duration-200 disabled:opacity-100 disabled:cursor-not-allowed"
-            >
-              Continue as Guest
-            </button>
-          </motion.div>
+           </motion.div>
 
           <motion.footer
             variants={fadeUp}

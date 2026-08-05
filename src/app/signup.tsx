@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { signUpWithName, signInWithGoogle, getAuthErrorMessage } from "@/lib/api";
-import { createDemoSession } from "@/lib/demo-auth";
 import { staggerContainer, fadeUp } from "@/styles/theme/motion";
 
 function PersonIcon() {
@@ -161,11 +160,6 @@ export default function SignUpPage() {
       setSignupError(getAuthErrorMessage(err));
       setIsLoading(false);
     }
-  };
-
-  const handleGuestSignUp = () => {
-    createDemoSession({ name: name.trim() || "Guest", email: "guest@zenith.local" });
-    navigate("/onboarding", { replace: true });
   };
 
   return (
@@ -400,15 +394,6 @@ export default function SignUpPage() {
             >
               <GoogleIcon />
               <span className="text-body-md text-white">Sign up with Google</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={handleGuestSignUp}
-              className="w-full h-14 rounded-xl border border-[#6abf7a]/40 hover:bg-[#6abf7a]/10 text-[#6abf7a] text-body-md transition-colors active:scale-[0.98] disabled:opacity-100 disabled:cursor-not-allowed"
-            >
-              Continue as Guest
             </button>
           </motion.div>
 
