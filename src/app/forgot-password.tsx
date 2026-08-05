@@ -127,7 +127,7 @@ export default function ForgotPasswordPage() {
                   setEmail("");
                   setTouched(false);
                 }}
-                className="w-full h-14 text-body-lg rounded-xl shadow-lg shadow-primary/10"
+                className="w-full h-14 text-body-lg rounded-xl shadow-[0_0_20px_rgba(106,191,122,0.45)] hover:shadow-[0_0_30px_rgba(106,191,122,0.6)] transition-shadow duration-200"
               >
                 Send Again
               </Button>
