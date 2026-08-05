@@ -127,9 +127,9 @@ export default function ForgotPasswordPage() {
                   setEmail("");
                   setTouched(false);
                 }}
-                className="w-full h-14 text-body-lg rounded-xl shadow-lg shadow-primary/25 ring-2 ring-primary/40 hover:shadow-2xl hover:ring-primary/50"
+                className="w-full h-14 text-body-lg rounded-xl shadow-lg shadow-primary/10"
               >
-                Resend Link
+                Send Again
               </Button>
             </motion.div>
 
@@ -235,7 +235,7 @@ export default function ForgotPasswordPage() {
                   variant="primary"
                   size="lg"
                   disabled={isLoading}
-                  className="w-full h-14 text-body-lg rounded-xl shadow-lg shadow-primary/25 ring-2 ring-primary/40 hover:shadow-2xl hover:ring-primary/50"
+                  className="w-full h-14 text-body-lg rounded-xl shadow-[0_0_20px_rgba(106,191,122,0.45)] hover:shadow-[0_0_30px_rgba(106,191,122,0.6)] transition-shadow duration-200"
                 >
                   {isLoading ? (
                     <span className="flex items-center gap-2">
